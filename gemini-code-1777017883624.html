@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบประเมินความดันโลหิต - สถาบันพระบรมราชชนก</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;700&display=swap');
+        
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: white;
+            width: 100%;
+            max-width: 400px;
+            min-height: 520px;
+            border-radius: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .top-bar {
+            padding: 40px 20px 20px;
+            text-align: center;
+            background: #2d3748;
+            color: white;
+        }
+
+        #input-page, #result-page {
+            padding: 30px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            transition: 0.3s;
+        }
+
+        .input-field { margin-bottom: 25px; }
+        label { display: block; font-weight: bold; margin-bottom: 10px; color: #4a5568; }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #edf2f7;
+            border-radius: 15px;
+            font-size: 24px;
+            text-align: center;
+            box-sizing: border-box;
+            background: #f8fafc;
+        }
+
+        #result-page { display: none; text-align: center; }
+
+        .status-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .advice-card {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 20px;
+            text-align: left;
+            margin-top: 20px;
+            border-left: 5px solid #2d3748;
+        }
+
+        .btn {
+            padding: 18px;
+            border: none;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: auto;
+        }
+
+        .btn-primary { background: #2d3748; color: white; }
+        .btn-outline { background: transparent; border: 2px solid #2d3748; color: #2d3748; margin-top: 15px; }
+
+        .footer {
+            padding: 20px;
+            text-align: center;
+            font-size: 12px;
+            color: #a0aec0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="input-page">
+        <div class="top-bar" style="border-radius: 0 0 20px 20px; margin: -30px -30px 30px -30px;">
+            <h2 style="margin:0">🚦 ประเมินสุขภาพ</h2>
+            <p style="margin:5px 0 0; opacity: 0.8;">กรุณากรอกค่าความดันโลหิต</p>
+        </div>
+
+        <div class="input-field">
+            <label>ค่าบน (SYS)</label>
+            <input type="number" id="sys" placeholder="0" autofocus>
+        </div>
+
+        <div class="input-field">
+            <label>ค่าล่าง (DIA)</label>
+            <input type="number" id="dia" placeholder="0">
+        </div>
+
+        <button class="btn btn-primary" onclick="showResult()">วิเคราะห์ผลลัพธ์</button>
+        
+        <div class="footer">
+            อ้างอิงเกณฑ์ สถาบันพระบรมราชชนก
+        </div>
+    </div>
+
+    <div id="result-page">
+        <h2 id="res-title-text" style="margin-top:0">ผลการประเมิน</h2>
+        <div id="res-color-circle" class="status-circle"></div>
+        <h3 id="res-status-label" style="margin-bottom:5px"></h3>
+        <div class="advice-card">
+            <strong style="display:block; margin-bottom:5px;">คำแนะนำสำหรับการปฏิบัติตัว:</strong>
+            <span id="res-advice-text"></span>
+        </div>
+        <button class="btn btn-outline" onclick="goBack()">กลับไปแก้ไข</button>
+        <div class="footer">สถาบันพระบรมราชชนก</div>
+    </div>
+</div>
+
+<script>
+    function showResult() {
+        const sys = parseFloat(document.getElementById('sys').value);
+        const dia = parseFloat(document.getElementById('dia').value);
+
+        if (!sys || !dia) {
+            alert("กรุณากรอกข้อมูลให้ครบถ้วนครับ");
+            return;
+        }
+
+        const inputPage = document.getElementById('input-page');
+        const resultPage = document.getElementById('result-page');
+        const circle = document.getElementById('res-color-circle');
+        const statusLabel = document.getElementById('res-status-label');
+        const adviceText = document.getElementById('res-advice-text');
+
+        let color = "";
+        let emoji = "";
+        let status = "";
+        let advice = "";
+
+        // --- ตรรกะใหม่: ต้องต่ำกว่าเกณฑ์ "ทั้งสองค่า" (SYS < 90 และ DIA < 60) ---
+        if (sys < 90 && dia < 60) {
+            color = "#a0d8ef"; 
+            emoji = "💧";
+            status = "ภาวะความดันต่ำ (Hypotension)";
+            advice = "ค่าความดันของคุณต่ำกว่าเกณฑ์ทั้งสองค่า (SYS < 90 และ DIA < 60) <b>ควรนั่งพักหรือนอนราบยกขาสูง</b> จิบน้ำบ่อยๆ หากหน้ามืด ใจสั่น ควรรีบปรึกษาแพทย์";
+        } 
+        // --- ตรรกะปิงปอง 7 สี (ถ้าค่าใดค่าหนึ่งถึงเกณฑ์ที่สูงกว่า ให้ยึดค่านั้น) ---
+        else if (sys >= 180 || dia >= 110) {
+            color = "#f56565"; emoji = "🔴"; status = "สีแดง (อันตราย)";
+            advice = "ความดันสูงระดับรุนแรง <b>ต้องพบแพทย์ทันที</b> ห้ามปรับยาเอง สังเกตอาการแน่นหน้าอก ปวดศีรษะรุนแรง หรือแขนขาอ่อนแรง";
+        } else if (sys >= 160 || dia >= 100) {
+            color = "#ed8936"; emoji = "🟠"; status = "สีส้ม (เสี่ยงสูง)";
+            advice = "ความดันสูงระดับกลาง ต้องทานยาต่อเนื่องเคร่งครัด ลดอาหารเค็ม และพบแพทย์ตามนัดเพื่อตรวจเช็กภาวะแทรกซ้อน";
+        } else if (sys >= 140 || dia >= 90) {
+            color = "#ecc94b"; emoji = "🟡"; status = "สีเหลือง (เริ่มป่วย)";
+            advice = "เริ่มมีภาวะความดันโลหิตสูง ปรับพฤติกรรม 3อ. 3ลด. ลดเค็ม ลดมัน และทานยาตามหมอสั่งอย่างเคร่งครัด";
+        } else if (sys >= 121 || dia >= 81) {
+            color = "#68d391"; emoji = "🟢"; status = "สีเขียวอ่อน (กลุ่มเสี่ยง)";
+            advice = "เริ่มมีความเสี่ยง ควรคุมอาหารรสจัด ลดเครียด ออกกำลังกาย และตรวจวัดความดันซ้ำทุก 3 เดือน";
+        } else {
+            color = "#ffffff"; emoji = "⚪"; status = "สีขาว (ปกติ)";
+            advice = "สุขภาพดีเยี่ยม รักษาระดับนี้ไว้ด้วยการทานอาหารมีประโยชน์และออกกำลังกาย ตรวจสุขภาพประจำปีตามปกติ";
+        }
+
+        circle.style.backgroundColor = color;
+        circle.innerHTML = emoji;
+        statusLabel.innerText = status;
+        adviceText.innerHTML = advice;
+
+        inputPage.style.display = "none";
+        resultPage.style.display = "flex";
+    }
+
+    function goBack() {
+        document.getElementById('input-page').style.display = "flex";
+        document.getElementById('result-page').style.display = "none";
+    }
+</script>
+
+</body>
+</html>
